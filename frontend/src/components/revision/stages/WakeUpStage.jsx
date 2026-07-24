@@ -31,13 +31,34 @@ const WakeUpStage = ({ onComplete, apiKey, topic }) => {
         const data = await generateStageQuestion(apiKey, topic, 'wakeup');
         setDynamicQuestion(data);
       } catch (error) {
-        console.error("Failed to load Gemini warmup", error);
-        setDynamicQuestion({
-          type: 'mcq',
-          question: "What is the output of the following JavaScript code? console.log(typeof [])",
-          options: ['Object', 'Array', 'String', 'Number'],
-          answer: 'Object'
-        });
+        console.error("Failed to load warmup question", error);
+        const fallbackPool = [
+          {
+            type: 'mcq',
+            question: `What is the primary purpose of ${topic?.title || 'this concept'} in modern web applications?`,
+            options: [
+              'Handling data processing and core execution logic',
+              'Styling raw HTML buttons and page margins',
+              'Storing static CSS files on web servers',
+              'Managing local operating system user permissions'
+            ],
+            answer: 'Handling data processing and core execution logic'
+          },
+          {
+            type: 'mcq',
+            question: `What is the output of the following JavaScript code? console.log(typeof [])`,
+            options: ['Object', 'Array', 'String', 'Number'],
+            answer: 'Object'
+          },
+          {
+            type: 'fill_in_blank',
+            question: `In JavaScript, what keyword or data structure is most commonly associated with ${topic?.title || 'asynchronous code'}?`,
+            options: [],
+            answer: 'Promise'
+          }
+        ];
+        const randomFallback = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+        setDynamicQuestion(randomFallback);
       } finally {
         setLoading(false);
       }

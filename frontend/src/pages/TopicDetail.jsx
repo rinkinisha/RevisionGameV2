@@ -108,10 +108,10 @@ const TopicDetail = () => {
                 {topic.isArchived ? 'Archived' : 'Active'}
               </Badge>
             </div>
-            <h1 className="text-2xl font-bold text-white">{topic.title}</h1>
-            {topic.subject && <p className="text-dark-400 mt-1">{topic.subject}</p>}
+            <h1 className="text-2xl font-bold text-white break-words">{topic.title}</h1>
+            {topic.subject && <p className="text-dark-400 mt-1 break-words">{topic.subject}</p>}
             {topic.description && (
-              <p className="text-dark-300 text-sm mt-3 leading-relaxed">{topic.description}</p>
+              <p className="text-dark-300 text-sm mt-3 leading-relaxed break-words">{topic.description}</p>
             )}
             <div className="flex items-center gap-4 mt-4 text-xs text-dark-500 flex-wrap">
               <span className="flex items-center gap-1">
@@ -155,7 +155,7 @@ const TopicDetail = () => {
             <p className="text-xs font-semibold text-dark-500 mb-2 flex items-center gap-1">
               <BookOpen size={11} /> Notes
             </p>
-            <p className="text-sm text-dark-300 whitespace-pre-wrap leading-relaxed">{topic.notes}</p>
+            <p className="text-sm text-dark-300 whitespace-pre-wrap break-words leading-relaxed">{topic.notes}</p>
           </div>
         )}
       </div>

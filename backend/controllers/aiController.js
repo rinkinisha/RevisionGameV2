@@ -489,26 +489,43 @@ const generateRevisionQuestion = asyncHandler(async (req, res) => {
   let systemPrompt = '';
   let userPrompt = '';
 
+  // Dynamic randomization drivers to prevent repetitive AI questions
+  const focusAngles = [
+    'real-world production scenarios and unexpected edge cases',
+    'performance, optimization, and memory implications',
+    'debugging, common developer errors, and security pitfalls',
+    'under-the-hood execution flow and core internal mechanisms',
+    'best practices vs bad code anti-patterns'
+  ];
+  const selectedAngle = focusAngles[Math.floor(Math.random() * focusAngles.length)];
+  const sessionSeed = `${Date.now()}_${Math.random().toString(36).substring(7)}`;
+
   if (stageType === 'wakeup') {
-    systemPrompt = 'You are an expert technical interviewer.';
-    userPrompt = `Generate a quick, engaging warmup question about the topic: "${topicName}".
+    systemPrompt = 'You are an expert technical interviewer creating unique revision challenges.';
+    userPrompt = `Generate a fresh, unique warmup question about the topic: "${topicName}".
+    Focus Angle: ${selectedAngle}.
+    Session Seed: ${sessionSeed}.
+    Do NOT ask generic textbook definition questions. Create a creative scenario or riddle.
     Randomly choose the format: either "mcq", "fill_in_blank", or "riddle".
     Return ONLY a JSON object exactly in this format, with no markdown formatting or extra text:
     {
       "type": "mcq" | "fill_in_blank" | "riddle",
-      "question": "The question text here",
+      "question": "The unique question text here",
       "options": ["Opt1", "Opt2", "Opt3", "Opt4"], // ONLY if type is mcq, otherwise empty array
       "answer": "The exact correct answer as a string"
     }`;
   } else if (stageType === 'memory') {
-    systemPrompt = 'You are an expert technical interviewer.';
-    userPrompt = `Generate exactly 5 questions for a "pure recall" memory challenge about the topic: "${topicName}". 
-    Structure the 5 questions precisely as follows:
-    - Question 1 (Easy): "What is it?" (Testing the basic definition and core concept of "${topicName}")
-    - Question 2 (Easy): "Why is it used / what problem does it solve?" (Testing the purpose, motivation, and utility of "${topicName}")
-    - Question 3 (Easy/Medium): "How does it work?" (Testing the high-level mechanism, execution flow, or syntax of "${topicName}")
-    - Question 4 (Challenging): Test a deep conceptual detail, edge case, or under-the-hood behavior of "${topicName}".
-    - Question 5 (Challenging): Test another deep conceptual understanding, comparison, or advanced behavior of "${topicName}".
+    systemPrompt = 'You are an expert technical interviewer creating fresh recall questions.';
+    userPrompt = `Generate exactly 5 fresh, unique questions for a "pure recall" memory challenge about the topic: "${topicName}". 
+    Focus Angle: ${selectedAngle}.
+    Session Seed: ${sessionSeed}.
+    
+    Structure the 5 questions dynamically across distinct perspectives:
+    - Question 1 (Easy): Basic concept or core purpose of "${topicName}".
+    - Question 2 (Easy/Medium): How "${topicName}" functions in real project code.
+    - Question 3 (Medium): Common use-case or key advantage of "${topicName}".
+    - Question 4 (Challenging): Test a specific edge case, pitfall, or under-the-hood behavior.
+    - Question 5 (Challenging): Advanced comparison, trade-off, or architectural detail.
 
     For each question, provide 3 progressive hints leading up to the final answer (4 items total in the hints array: hint 1, hint 2, hint 3, and the exact answer).
     
@@ -523,26 +540,63 @@ const generateRevisionQuestion = asyncHandler(async (req, res) => {
       ]
     }`;
   } else if (stageType === 'connect_dots') {
-    systemPrompt = 'You are a technical educator.';
-    userPrompt = `Generate a concept connection puzzle for the topic: "${topicName}".
-    Return exactly 4 sequential milestones or layers of concepts showing the history or conceptual evolution of "${topicName}".
-    Provide a core question testing the link between these building blocks.
-    Provide exactly two option strings: one incorrect relation and one correct relation.
-    Return ONLY a JSON object exactly in this format, with no markdown formatting or extra text:
+    systemPrompt = 'You are a friendly senior developer mentoring beginner and intermediate students.';
+    userPrompt = `You are explaining how the programming concept "${topicName}" is used in simple, relatable real-world projects that beginners build (e.g. Todo App, Shopping Cart, Weather Dashboard, Social Media Like Button, Login Form, Quiz App).
+
+    Do NOT use overly complex enterprise jargon. Keep the language very simple, clear, and beginner-friendly!
+    Generate 2 to 3 simple, relatable project examples showing step-by-step how "${topicName}" works in practice.
+
+    For each project example, provide:
+    - projectName: Friendly relatable project name (e.g. "Simple Login & User Session", "Shopping Cart Counter", "Weather App Forecast")
+    - projectDescription: 1 simple sentence describing what the project does
+    - whyUsed: Exactly 1 easy-to-understand sentence explaining WHY "${topicName}" is used in this project
+    - highlightStepIndex: The 0-based index of the step where "${topicName}" is actively used/executed
+    - steps: An array of 4 to 6 simple sequential steps. Each step MUST have:
+      - stepNumber: number (1-indexed)
+      - title: Short clear step title (e.g., "1. User Clicks Login", "2. Save User Token")
+      - description: 1 simple sentence explaining what happens in plain English (used in step tooltip)
+      - isConceptStep: boolean (true ONLY for the step where "${topicName}" is directly used)
+      - conceptRole: short clear badge label like "${topicName} in Action"
+
+    Return ONLY a JSON object formatted strictly as follows with no markdown block formatting:
     {
-      "question": "The question text (e.g. You know X, but do you remember WHY Y exists?)",
-      "options": ["Wrong relationship explanation", "Correct relationship explanation"],
-      "correctIndex": 0 or 1,
-      "timeline": [
-        { "label": "Concept 1", "desc": "Short description of first building block" },
-        { "label": "Concept 2", "desc": "Short description of second building block" },
-        { "label": "Concept 3", "desc": "Short description of third building block" },
-        { "label": "Concept 4", "desc": "Short description of fourth building block" }
+      "concept": "${topicName}",
+      "projects": [
+        {
+          "id": "proj_1",
+          "projectName": "Beginner Project Name",
+          "projectDescription": "Simple overview of project.",
+          "whyUsed": "Simple sentence explaining why ${topicName} is needed here.",
+          "highlightStepIndex": 1,
+          "steps": [
+            {
+              "stepNumber": 1,
+              "title": "User Action",
+              "description": "Simple step 1 explanation.",
+              "isConceptStep": false
+            },
+            {
+              "stepNumber": 2,
+              "title": "Concept Execution",
+              "description": "Simple explanation of concept step.",
+              "isConceptStep": true,
+              "conceptRole": "${topicName} Active"
+            },
+            {
+              "stepNumber": 3,
+              "title": "Result",
+              "description": "Simple step 3 explanation.",
+              "isConceptStep": false
+            }
+          ]
+        }
       ]
     }`;
   } else {
     systemPrompt = 'You are an expert technical interviewer.';
     userPrompt = `Generate a challenging question about the topic: "${topicName}".
+    Focus Angle: ${selectedAngle}.
+    Session Seed: ${sessionSeed}.
     Return ONLY a JSON object exactly in this format, with no markdown formatting or extra text:
     {
       "question": "The question text here"

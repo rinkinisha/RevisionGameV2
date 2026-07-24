@@ -26,7 +26,9 @@ class AiService {
     }
 
     const payload = {
-      model: 'llama-3.3-70b-versatile',
+      model: 'llama-3.1-8b-instant',
+      temperature: 0.85,
+      top_p: 0.9,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt }
@@ -65,6 +67,8 @@ class AiService {
 
     const payload = {
       model: 'meta-llama/llama-3.3-70b-instruct:free',
+      temperature: 0.85,
+      top_p: 0.9,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userPrompt }

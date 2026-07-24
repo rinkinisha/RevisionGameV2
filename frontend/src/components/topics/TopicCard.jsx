@@ -79,7 +79,7 @@ const TopicCard = ({ topic, onEdit, onDelete, onArchive }) => {
         >
           <div className="flex items-center gap-2 mb-1">
             <BookOpen size={14} className="text-primary-400 shrink-0" />
-            <h3 className={`font-semibold text-white text-sm leading-tight line-clamp-2 transition-colors ${!topic._id.toString().startsWith('refl-') ? 'group-hover:text-primary-300' : ''}`}>
+            <h3 className={`font-semibold text-white text-sm leading-tight line-clamp-2 break-words transition-colors ${!topic._id.toString().startsWith('refl-') ? 'group-hover:text-primary-300' : ''}`}>
               {topic.title}
             </h3>
           </div>
@@ -96,7 +96,7 @@ const TopicCard = ({ topic, onEdit, onDelete, onArchive }) => {
 
       {/* Description */}
       {topic.description && (
-        <p className="text-xs text-dark-400 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-dark-400 line-clamp-2 break-words leading-relaxed">
           {topic.description}
         </p>
       )}
@@ -114,28 +114,28 @@ const TopicCard = ({ topic, onEdit, onDelete, onArchive }) => {
       )}
 
       {/* Footer */}
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-dark-700/40">
-        <div className="flex items-center gap-1.5 text-xs text-dark-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dark-700/40">
+        <div className="flex items-center gap-1.5 text-xs text-dark-500 shrink-0">
           <CalendarDays size={12} />
           <span>{formatDate(topic.dateLearnerd)}</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               navigate('/ai-revision', { state: { topic } });
             }}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-primary-500/10 hover:bg-primary-500 text-primary-300 hover:text-white border border-primary-500/20 hover:border-transparent transition-all duration-200"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-primary-500/10 hover:bg-primary-500 text-primary-300 hover:text-white border border-primary-500/20 hover:border-transparent transition-all duration-200 shrink-0"
           >
             <Bot size={12} />
             AI Revise
           </button>
-          <Badge variant={diff.color}>{diff.label}</Badge>
+          <Badge variant={diff.color} className="shrink-0">{diff.label}</Badge>
 
           {/* Revision progress */}
-          <span className="text-xs text-dark-500">
+          <span className="text-xs text-dark-500 shrink-0">
             {topic.revisionCount}/{topic.totalScheduled} rev
           </span>
         </div>
